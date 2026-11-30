@@ -1,0 +1,10 @@
+# Intentionally weak example for sshdlint demos and tests. Do not deploy.
+Port 22
+PermitRootLogin yes
+PasswordAuthentication no
+Ciphers aes256-ctr,aes128-cbc
+MaxAuthTries 10
+Include /etc/ssh/sshd_config.d/*.conf
+
+Match Address 10.0.0.0/8
+    PasswordAuthentication yes
