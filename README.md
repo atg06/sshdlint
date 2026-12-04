@@ -11,9 +11,12 @@ and exits non-zero when it finds problems, so it fits in CI or config reviews.
 ## Install
 
 ```sh
-git clone <this repo> && cd sshdlint
-python -m pip install .        # optional; provides the `sshdlint` command
+pip install git+https://github.com/atg06/sshdlint
 ```
+
+Or from a clone: `git clone https://github.com/atg06/sshdlint && cd sshdlint && pip install .`
+
+> **Install only from this GitHub repository.** We have no PyPI account, so `sshdlint` is not on PyPI. A package with the same name there is not ours; do not use `pip install sshdlint`.
 
 Without installing, run it from the project folder with `python -m sshdlint`.
 
