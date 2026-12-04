@@ -48,6 +48,7 @@ class ParsedConfig:
 # Deprecated keyword names that sshd treats as aliases.
 KEYWORD_ALIASES = {
     "challengeresponseauthentication": "kbdinteractiveauthentication",
+    "pubkeyacceptedkeytypes": "pubkeyacceptedalgorithms",
 }
 
 _KV_RE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9]*)(?:\s*=\s*|\s+)(.*?)\s*$")
@@ -173,6 +174,7 @@ WEAK_ALGOS = {
     "macs": ("SSHD021", re.compile(r"(md5|sha1|^umac-64|ripemd|-96)")),
     "kexalgorithms": ("SSHD022", re.compile(r"(sha1$|group1-|^ecdh-sha2-nistp)")),
     "hostkeyalgorithms": ("SSHD023", re.compile(r"(^ssh-rsa$|^ssh-dss|^ssh-rsa-cert|^ssh-dss-cert)")),
+    "pubkeyacceptedalgorithms": ("SSHD024", re.compile(r"(^ssh-rsa$|^ssh-dss|^ssh-rsa-cert|^ssh-dss-cert)")),
 }
 
 

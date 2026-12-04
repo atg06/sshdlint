@@ -137,6 +137,17 @@ class RuleTests(unittest.TestCase):
         self.assertIn("SSHD022", got)
         self.assertIn("SSHD023", got)
 
+    def test_weak_pubkey_accepted_algorithms(self):
+        # PubkeyAcceptedKeyTypes is the pre-8.5 name of PubkeyAcceptedAlgorithms
+        for key in ("PubkeyAcceptedAlgorithms", "PubkeyAcceptedKeyTypes"):
+            f = [x for x in audit_text(f"{key} +ssh-rsa,ssh-dss\n") if x.rule == "SSHD024"]
+            self.assertEqual(len(f), 1, key)
+            self.assertIn("ssh-rsa", f[0].message)
+        self.assertNotIn("SSHD024", rules(audit_text("PubkeyAcceptedAlgorithms -ssh-rsa\n")))
+        self.assertNotIn("SSHD024", rules(audit_text("PubkeyAcceptedAlgorithms ssh-ed25519,rsa-sha2-512\n")))
+        got = audit_text("Match User legacy\n  PubkeyAcceptedAlgorithms +ssh-rsa\n")
+        self.assertEqual([x.context for x in got if x.rule == "SSHD024"], ["Match User legacy"])
+
     def test_strong_algos_ok(self):
         got = rules(audit_text("MACs hmac-sha2-256-etm@openssh.com\nHostKeyAlgorithms rsa-sha2-512,ssh-ed25519\n"))
         self.assertNotIn("SSHD021", got)

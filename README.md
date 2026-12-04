@@ -60,6 +60,7 @@ Exit codes: `0` no finding at or above `--fail-on` (default `medium`),
 | SSHD021 | medium | weak `MACs` (md5, sha1, umac-64, ripemd, -96) |
 | SSHD022 | medium | weak `KexAlgorithms` (sha1 based, group1, ecdh-sha2-nistp*) |
 | SSHD023 | medium | weak `HostKeyAlgorithms` (ssh-rsa with SHA-1, ssh-dss) |
+| SSHD024 | medium | weak `PubkeyAcceptedAlgorithms` / `PubkeyAcceptedKeyTypes` (ssh-rsa with SHA-1, ssh-dss) |
 | SSHD030 | low | `MaxAuthTries` above 4 (default 6) |
 | SSHD031 | low | `LoginGraceTime` 0 or above 60s (default 120s) |
 | SSHD032 | high | `Protocol` includes 1 |
@@ -78,7 +79,8 @@ How the config is read:
   separately and reported with the block as context, e.g. `[Match all]`.
   Defaults are never reported for Match blocks.
 - `ChallengeResponseAuthentication` is treated as the deprecated alias of
-  `KbdInteractiveAuthentication`, as sshd does.
+  `KbdInteractiveAuthentication`, and `PubkeyAcceptedKeyTypes` as the old
+  name of `PubkeyAcceptedAlgorithms`, as sshd does.
 - Files are read as UTF-8; a leading byte order mark (BOM) is ignored.
 - If one of several files cannot be read, the error goes to stderr, the other
   files are still checked and reported, and the exit code is `2`.
@@ -96,9 +98,10 @@ How the config is read:
 - It checks the text of the file, not the running server. For the effective
   configuration, run `sshd -T` yourself and save the output to a file; sshdlint
   can read that file too.
-- Algorithm rules (SSHD020-SSHD023) only check algorithms written in the file.
-  If `Ciphers`, `MACs`, `KexAlgorithms` or `HostKeyAlgorithms` is not set, the
-  compiled-in default list of your OpenSSH version is not checked.
+- Algorithm rules (SSHD020-SSHD024) only check algorithms written in the file.
+  If `Ciphers`, `MACs`, `KexAlgorithms`, `HostKeyAlgorithms` or
+  `PubkeyAcceptedAlgorithms` is not set, the compiled-in default list of your
+  OpenSSH version is not checked.
 - `Protocol` (SSHD032) and `UsePrivilegeSeparation` (SSHD011) only matter for
   old OpenSSH versions; current sshd ignores them. A finding there mostly
   means the config file is old and worth reviewing.
