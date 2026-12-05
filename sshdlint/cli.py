@@ -7,7 +7,7 @@ import json
 import sys
 
 from . import __version__
-from .core import SEV_RANK, SEVERITIES, audit_file
+from .core import SEV_RANK, SEVERITIES, audit_file, audit_text
 
 DEFAULT_PATH = "/etc/ssh/sshd_config"
 
@@ -18,7 +18,8 @@ def build_parser() -> argparse.ArgumentParser:
         description="Offline sshd_config hardening checker. Reads local files only.",
     )
     p.add_argument("paths", nargs="*", default=[DEFAULT_PATH],
-                   help=f"sshd_config file(s) to check (default: {DEFAULT_PATH})")
+                   help=f"sshd_config file(s) to check; '-' reads standard input, "
+                        f"e.g. 'sshd -T | sshdlint -' (default: {DEFAULT_PATH})")
     p.add_argument("--format", choices=("text", "json"), default="text")
     p.add_argument("--min-severity", choices=SEVERITIES, default="low",
                    help="hide findings below this severity (default: low)")
@@ -40,7 +41,10 @@ def main(argv: list[str] | None = None) -> int:
     read_error = False
     for path in args.paths:
         try:
-            findings = audit_file(path, include_defaults=not args.no_defaults)
+            if path == "-":
+                findings = audit_text(sys.stdin.read(), include_defaults=not args.no_defaults)
+            else:
+                findings = audit_file(path, include_defaults=not args.no_defaults)
         except OSError as exc:
             print(f"sshdlint: cannot read {path}: {exc.strerror or exc}", file=sys.stderr)
             read_error = True

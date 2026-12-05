@@ -82,6 +82,16 @@ class CliTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("cannot read", err)
 
+    def test_stdin_dash(self):
+        # 'sshd -T' prints lower-case keywords; read it from standard input.
+        from unittest import mock
+        with mock.patch("sys.stdin", io.StringIO("permitrootlogin yes\npasswordauthentication no\n")):
+            code, out, _ = run(["-", "--format", "json"])
+        self.assertEqual(code, 1)
+        rules = [f["rule"] for f in json.loads(out)["-"]]
+        self.assertIn("SSHD001", rules)
+        self.assertNotIn("SSHD003", rules)
+
 
 if __name__ == "__main__":
     unittest.main()

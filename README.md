@@ -4,7 +4,7 @@ Offline hardening checker for OpenSSH server configuration (`sshd_config`).
 It reads a local file, reports weak settings with a severity and line number,
 and exits non-zero when it finds problems, so it fits in CI or config reviews.
 
-- Python 3.9+, standard library only, no dependencies.
+- Python 3.10+, standard library only, no dependencies.
 - Reads local files only. No network access, does not run `sshd`, does not
   touch keys or other files.
 
@@ -29,6 +29,7 @@ sshdlint --format json sshd_config
 sshdlint --min-severity medium sshd_config   # hide low/info
 sshdlint --fail-on high sshd_config          # exit 1 only for high findings
 sshdlint --no-defaults sshd_config           # only explicitly set options
+sudo sshd -T | sshdlint -                    # effective config from standard input
 ```
 
 Example output:
@@ -99,8 +100,8 @@ How the config is read:
   different defaults or compile-time options; use `--no-defaults` if that
   produces noise.
 - It checks the text of the file, not the running server. For the effective
-  configuration, run `sshd -T` yourself and save the output to a file; sshdlint
-  can read that file too.
+  configuration, pipe `sshd -T` into it: `sudo sshd -T | sshdlint -`
+  (or save the output to a file and check that).
 - Algorithm rules (SSHD020-SSHD024) only check algorithms written in the file.
   If `Ciphers`, `MACs`, `KexAlgorithms`, `HostKeyAlgorithms` or
   `PubkeyAcceptedAlgorithms` is not set, the compiled-in default list of your
